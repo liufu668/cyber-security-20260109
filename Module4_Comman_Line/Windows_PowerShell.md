@@ -438,3 +438,94 @@ What property retrieved by default by Get-NetTCPConnection contains information 
 Get-NetTCPConnection 默认返回的属性中，哪个属性包含了启动该连接的进程信息？
 
 答案：OwningProcess 
+
+### 问题3：
+It's time for another small challenge. Some vital service has been installed on this pirate ship to guarantee that the captain can always navigate safely. But something isn't working as expected, and the captain wonders why. Investigating, they find out the truth, at last: the service has been tampered with! The shady lad from before has modified the service DisplayName to reflect his very own motto, the same that he put in his user description.
+
+With this information and the PowerShell knowledge you have built so far, can you find the service name?
+
+
+又来一个小挑战。这艘海盗船上安装了一个重要服务，用来确保船长能安全航行。但有个东西没按预期工作，船长想知道为什么。经过调查，他们终于发现了真相：这个服务被篡改了！之前那个神秘家伙把服务的 DisplayName（显示名称）改成了他自己的座右铭——就是他在用户描述里写的那句口号。凭借这个信息和已经掌握的 PowerShell 知识，你能找到这个服务的服务名（Service Name）吗？
+
+答案：p1r4t3-s-compass
+
+解题过程：
+
+- 列出所有服务
+
+PS C:\Users\captain> Get-Service
+
+- 用筛选命令精确查找
+
+PS C:\Users\captain> Get-Service | Where-Object DisplayName -eq "A merry life and a short one."
+
+
+## Task8 Scripting
+
+脚本就是把一堆命令写进一个文本文件里，让计算机自动按顺序执行，省去手动输入的麻烦。而 `Invoke-Command` 让你能**在远程电脑上运行命令或脚本**，这是系统管理和渗透测试中的核心技能。
+
+---
+
+### 1. 什么是脚本（Scripting）？
+- **脚本** = 一个包含多条命令的文本文件（比如 `.ps1` 文件）
+- **作用**：让计算机自动执行一系列任务，省时、省力、减少手误
+- **比喻**：就像给计算机写了一份"待办清单"，它照着清单自动干活
+
+---
+
+### 2. 脚本在网络安全中的作用
+
+| 角色 | 用 PowerShell 脚本做什么 |
+|------|------------------------|
+| **蓝队（防御）** | 日志分析、检测异常、提取入侵指标（IOC）、扫描系统找入侵痕迹 |
+| **红队（攻击/渗透测试）** | 系统枚举、远程命令执行、编写混淆脚本绕过防御 |
+| **系统管理员** | 自动化安全检查、管理配置、远程批量维护 |
+
+> 无论攻防，PowerShell 脚本都是必备技能。
+
+---
+
+### 3. 核心命令：`Invoke-Command`
+
+- **作用**：在**远程计算机**上执行命令或脚本
+- **适用人群**：系统管理员、安全工程师、渗透测试人员（也包括攻击者）
+
+---
+
+### 4. `Invoke-Command` 的两种用法（来自帮助示例）
+
+**用法一：执行本地脚本文件（在远程电脑上跑）**
+```powershell
+Invoke-Command -FilePath c:\scripts\test.ps1 -ComputerName Server01
+```
+- 本地有一个 `test.ps1` 脚本
+- 通过 `-FilePath` 指定它
+- 脚本会**在远程电脑 `Server01` 上运行**，结果返回本地
+
+**用法二：直接在命令行里写要执行的命令（不需要脚本文件）**
+```powershell
+Invoke-Command -ComputerName Server01 -Credential Domain01\User01 -ScriptBlock { Get-Culture }
+```
+- `-ScriptBlock { ... }`：把要执行的命令写在花括号里
+- `-ComputerName`：指定远程电脑
+- `-Credential`：用指定用户的身份登录执行
+- 效果就像在远程电脑上直接敲命令一样
+
+---
+
+### 核心知识点
+
+| 概念 | 说明 |
+|------|------|
+| 脚本文件 | `.ps1` 文件，里面是一条条 PowerShell 命令 |
+| `Invoke-Command -FilePath` | 把本地脚本传到远程电脑执行 |
+| `Invoke-Command -ScriptBlock` | 直接在远程电脑上执行花括号里的命令 |
+| 远程管理 | 不用远程桌面，命令行就能控制其他电脑 |
+
+
+### 问题1：
+What is the syntax to execute the command Get-Service on a remote computer named "RoyalFortune"? Assume you don't need to provide credentials to establish the connection. [for the sake of this question, avoid the use of quotes (" or ') in your answer]
+
+在名为 'RoyalFortune' 的远程计算机上执行 Get-Service 命令的语法是什么？假设你不需要提供凭据（用户名/密码）来建立连接。【为了这道题，回答时不要使用引号】
+
+答案：Invoke-Command -ComputerName RoyalFortune -ScriptBlock { Get-Service }
