@@ -5,3 +5,8 @@
 不一定要考到 OSCP 后才算是一名黑客。
 在学习的过程中，利用学到的东西去做 XXX 事，过黑客的瘾。
 一个点，一个点地玩。
+
+每日提交和推送：
+git add .
+git commit -m "每日学习进度"
+git push origin main 
